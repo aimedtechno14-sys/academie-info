@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة إدارة أكاديمية الإعلام الآلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* لوحة الإدارة بهوية «أكاديمية الإعلام الآلي»: تركوازي + برتقالي */
+:root{
+  --bg:#F8FAFC; --surface:#ffffff; --ink:#0F172A; --muted:#64748B;
+  --brand:#0F5C6E; --brand-dark:#093D49; --brand-ink:#ffffff; --gold:#E87A24; --line:#E2E8F0; --soft:#E6F2F5;
+  --ok:#059669; --bad:#DC2626;
+  --f-display:'Cairo',system-ui,sans-serif; --f-body:'Cairo',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.35;font-weight:800}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px}
+header{background:linear-gradient(270deg,var(--brand),var(--brand-dark));color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:66px;flex-wrap:wrap}
+header h1{font-size:19px}
+header .logo{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--brand);font-weight:900;font-family:Inter,sans-serif;border:2px solid var(--gold)}
+header .btn.alt{border-color:rgba(255,255,255,.35);color:#fff}
+.mode{margin-inline-start:auto;font-size:13px;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-weight:700}
+.mode.local{background:var(--gold);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:8px 16px;font-weight:800;background:var(--brand);color:var(--brand-ink)}
+.btn:hover{background:var(--brand-dark)}
+.btn.alt{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0;background:#F1F5F9;padding:6px;border-radius:16px;border:1px solid var(--line);width:fit-content}
+.tabs button{border:0;background:transparent;border-radius:11px;padding:7px 14px;font-weight:800;color:#475569}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.course-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:16px;margin:16px 0 30px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;gap:8px;align-items:center;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.item[aria-current="true"]{border-color:var(--brand);background:var(--soft);color:var(--brand)}
+.item .v{margin-inline-start:auto;font-size:12px;color:var(--gold);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-weight:800;font-size:13.5px;color:#334155}
+.field small{color:var(--muted)}
+input[type=text],input[type=number],input[type=url],input[type=email],input[type=password],textarea{width:100%;padding:8px 12px;border-radius:12px;border:1px solid #CBD5E1;background:#fff}
+input:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,92,110,.15)}
+textarea{min-height:120px;resize:vertical}
+.opt{display:flex;gap:8px;align-items:center}
+.opt input[type=text]{flex:1}
+.opt input[type=radio]{width:20px;height:20px;accent-color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{min-height:1.5em;font-weight:700}
+.note{background:#FEF3EA;border:1px solid rgba(232,122,36,.2);border-radius:12px;padding:10px 14px;font-size:15px}
+.ltr{direction:ltr;text-align:left;font-family:Inter,ui-monospace,monospace;font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.overlay.open{display:flex}
+.modal{background:var(--bg);border-radius:20px;padding:18px;width:100%;max-width:720px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.modal textarea{min-height:300px}
+.pays{margin-top:18px}.pay{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.pay .meta{font-size:14px;color:var(--muted)}.pay .acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:1px 10px;border-radius:99px;background:#FEF3EA;color:var(--gold)}
+.video-prev{aspect-ratio:16/9;max-width:360px;border-radius:12px;overflow:hidden;background:#000}
+.video-prev iframe{width:100%;height:100%;border:0}
+@media (max-width:760px){.layout{grid-template-columns:1fr}}
+.gen{align-items:flex-end;margin:4px 0}.gen select{padding:9px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#fff}
+.code-out{border:2px dashed var(--gold);border-radius:14px;padding:12px 14px;background:#FEF3EA;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.code-out b{font-family:Inter,Cairo,sans-serif;font-size:24px;letter-spacing:2px;direction:ltr}
+.note-in{flex:1 1 220px;min-width:180px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;font:inherit}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="logo" aria-hidden="true">PC</span>
+  <h1>لوحة إدارة أكاديمية الإعلام الآلي</h1>
+  <span class="mode" id="mode">…</span>
+  <button class="btn alt" id="exportBtn" hidden>تصدير courses.json</button>
+  <button class="btn alt" id="logoutBtn" hidden>خروج</button>
+</div></header>
+
+<main class="wrap" id="app">
+  <div id="gate"></div>
+  <section class="panel pays" id="pays" hidden>
+    <div class="row"><h2 style="font-size:19px">أكواد التفعيل</h2><span class="badge" id="payCount"></span><button class="btn alt" id="payReload" style="margin-inline-start:auto">تحديث</button></div>
+    <p class="meta" style="margin:0;color:var(--muted)">عندما يصلك وصل الدفع على واتساب وتتأكد من وصول المبلغ، ولّد كوداً للمسار أو الباقة التي دفع ثمنها وأرسله للطالب. كل كود يُستعمل مرة واحدة ولحساب واحد.</p>
+    <div class="row gen">
+      <div class="field" style="min-width:220px"><label for="gTarget">ما يفتحه الكود</label><select id="gTarget"></select></div>
+      <div class="field" style="flex:1;min-width:200px"><label for="gNote">اسم الطالب أو رقمه (للتذكير فقط)</label><input type="text" id="gNote" maxlength="120"></div>
+      <button class="btn" id="gGo">توليد كود</button>
+    </div>
+    <div id="gOut" hidden class="code-out"></div>
+    <div id="payList" style="display:flex;flex-direction:column;gap:8px"></div><span class="msg" id="pMsg" aria-live="polite"></span>
+  </section>
+  <div id="editor" hidden>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="course-bar">
+      <div class="field" style="flex:1;min-width:200px"><label for="cName">اسم المسار</label><input type="text" id="cName"></div>
+      <div class="field" style="width:170px"><label for="cPrice">سعر المسار منفرداً (دج)</label><input type="number" id="cPrice" min="0" step="100"></div>
+      <div class="field" style="width:190px" id="bPriceF" hidden><label for="bPrice" id="bPriceL">سعر الباقة (دج)</label><input type="number" id="bPrice" min="0" step="100"></div>
+      <button class="btn alt" id="saveCourse">حفظ المسار</button>
+      <span class="msg" id="cMsg" aria-live="polite"></span>
+      <small id="cHint" style="flex-basis:100%;color:var(--muted)"></small>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="list" id="list"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn alt" id="addLesson">+ درس جديد</button>
+          <button class="btn danger" id="delLast">حذف آخر درس</button>
+        </div>
+      </div>
+      <form class="panel" id="form" novalidate>
+        <h2 id="fTitle" style="font-size:20px"></h2>
+        <div class="field"><label for="title">عنوان الدرس</label><input type="text" id="title" maxlength="80" required></div>
+        <div class="field"><label for="video">رابط فيديو YouTube (اختياري)</label>
+          <input type="url" id="video" class="ltr" placeholder="https://youtu.be/...">
+          <small>اجعل الفيديو «غير مدرج» (Unlisted) في YouTube ليظهر فقط داخل المنصة.</small>
+          <div id="vPrev"></div></div>
+        <div class="field"><label for="body">شرح الدرس</label><textarea id="body" required></textarea></div>
+        <div class="field"><label for="question">سؤال الاختبار</label><input type="text" id="question" required></div>
+        <div class="field"><label>الخيارات (حدد الإجابة الصحيحة بالدائرة)</label><div id="opts" style="display:flex;flex-direction:column;gap:6px"></div>
+          <div class="row"><button type="button" class="btn alt" id="addOpt">+ خيار</button></div></div>
+        <div class="row"><button class="btn" type="submit">حفظ الدرس</button><span class="msg" id="fMsg" aria-live="polite"></span></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="exportOv" role="dialog" aria-modal="true" aria-labelledby="exT">
+  <div class="modal">
+    <h3 id="exT">ملف courses.json الجديد</h3>
+    <p class="note">ضع هذا المحتوى مكان <code class="ltr">content/courses.json</code> ثم شغّل <code class="ltr">node build/build.mjs</code>.</p>
+    <textarea id="exText" class="ltr" readonly></textarea>
+    <div class="row"><button class="btn" id="copyEx">نسخ</button><a class="btn alt" id="dlEx" download="courses.json">تنزيل</a><button class="btn alt" id="closeEx">إغلاق</button><span class="msg" id="exMsg"></span></div>
+  </div>
+</div>
+
+<script>window.ADMIN_CONTENT=/*@CONTENT@*/null;window.ADMIN_BUNDLES=/*@BUNDLES@*/null;</script>
+<script src="config.js" onerror="window.ITQAN_CONFIG=null"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const C=window.ITQAN_CONFIG||{};
+const live=!!(C.SUPABASE_URL&&!C.SUPABASE_URL.includes('YOUR-PROJECT')&&window.supabase);
+const sb=live?window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
+let data=[];            // [{id,code,name,price,lessons:[{title,body,question,options,answer,video}]}]
+let ci=0, li=0, dirty=false;
+let bundles=[];         // [{id,name,price,courses:[...]}]
+const bundleOf=cid=>bundles.find(b=>b.courses.includes(cid));
+
+function setMsg(el,t,ok){el.innerHTML=t?`<span style="color:var(${ok?'--ok':'--bad'})">${esc(t)}</span>`:''}
+function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null}
+
+/* ---------- start ---------- */
+async function start(){
+  $('#mode').textContent=live?'مربوط بقاعدة البيانات':'وضع محلي';
+  if(!live)$('#mode').classList.add('local');
+  if(!live){
+    if(!window.ADMIN_CONTENT){
+      $('#gate').innerHTML=`<div class="panel" style="margin-top:16px"><h2>افتح ملف الدروس</h2>
+        <p>لم يُربط Supabase بعد. اختر ملف <code class="ltr">content/courses.json</code> لتعديله هنا ثم تصديره.</p>
+        <input type="file" id="file" accept=".json,application/json"><span class="msg" id="gMsg"></span></div>`;
+      $('#file').onchange=async e=>{try{data=JSON.parse(await e.target.files[0].text());boot()}catch(err){setMsg($('#gMsg'),'الملف ليس JSON صالحاً.')}};
+      return;
+    }
+    data=JSON.parse(JSON.stringify(window.ADMIN_CONTENT));bundles=JSON.parse(JSON.stringify(window.ADMIN_BUNDLES||[]));boot();return;
+  }
+  const {data:s}=await sb.auth.getSession();
+  if(s.session)return afterLogin();
+  $('#gate').innerHTML=`<form class="panel" id="login" style="max-width:420px;margin:24px auto">
+    <h2>دخول المدير</h2>
+    <div class="field"><label for="em">البريد الإلكتروني</label><input type="email" id="em" class="ltr" autocomplete="email" required></div>
+    <div class="field"><label for="pw">كلمة المرور</label><input type="password" id="pw" class="ltr" autocomplete="current-password" required></div>
+    <div class="row"><button class="btn" type="submit">دخول</button><span class="msg" id="lMsg"></span></div></form>`;
+  $('#login').onsubmit=async e=>{e.preventDefault();
+    const r=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+    if(r.error)return setMsg($('#lMsg'),'بيانات الدخول غير صحيحة.');afterLogin()};
+}
+async function afterLogin(){
+  const a=await sb.rpc('is_admin');
+  if(a.error||a.data!==true){
+    $('#gate').innerHTML='<div class="panel" style="margin-top:16px"><h2>هذا الحساب ليس مديراً</h2><p>أضف حسابك إلى جدول <code class="ltr">admins</code> من SQL Editor في Supabase (الأمر مكتوب في آخر schema.sql)، ثم أعد تحميل الصفحة.</p></div>';
+    $('#logoutBtn').hidden=false;return}
+  const [co,le,an,bu,bc]=await Promise.all([
+    sb.from('courses').select('*').order('id'),
+    sb.from('lessons').select('*').order('idx'),
+    sb.from('lesson_answers').select('*'),
+    sb.from('bundles').select('*'),
+    sb.from('bundle_courses').select('*')]);
+  bundles=(bu.data||[]).map(b=>({id:b.id,name:b.name,price:b.price_dzd,courses:(bc.data||[]).filter(x=>x.bundle_id===b.id).map(x=>x.course_id)}));
+  if(co.error||le.error||an.error){$('#gate').innerHTML='<p class="panel">تعذر تحميل البيانات: '+esc((co.error||le.error||an.error).message)+'</p>';return}
+  const ans={};an.data.forEach(r=>ans[r.course_id+':'+r.idx]=r.correct);
+  data=co.data.map(c=>({id:c.id,code:c.code,name:c.name,price:c.price_dzd,guest:c.guest_lessons||0,
+    lessons:le.data.filter(l=>l.course_id===c.id).map(l=>({title:l.title,body:l.body,question:l.question,options:l.options,answer:ans[c.id+':'+l.idx]??0,video:l.video_url||''}))}));
+  $('#logoutBtn').hidden=false;boot();
+}
+$('#logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+/* ---------- أكواد التفعيل ---------- */
+const nameOf=id=>{const b=bundles.find(x=>x.id===id);if(b)return b.name;const c=data.find(x=>x.id===id);return c?c.name:id};
+const LS='itqan-codes';
+const lsCodes=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
+function demoCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(8);crypto.getRandomValues(b);let s='';b.forEach(x=>s+=A[x%32]);return 'ITQ-'+s.slice(0,4)+'-'+s.slice(4)}
+async function loadCodes(){
+  if(live){
+    const r=await sb.from('activation_codes').select('*').order('created_at',{ascending:false}).limit(100);
+    if(r.error){setMsg($('#pMsg'),'تعذر تحميل الأكواد: '+r.error.message);return[]}
+    return r.data.map(x=>({code:x.code,target:x.bundle_id||x.course_id,note:x.note,at:x.created_at,used:x.used_label||(x.used_by?'طالب':''),usedAt:x.used_at}));
+  }
+  return lsCodes().slice().reverse().map(x=>({code:x.code,target:x.target,note:x.note,at:x.at,used:x.usedLabel||'',usedAt:x.usedAt}));
+}
+function fillTargets(){const sel=$('#gTarget');if(sel.options.length)return;
+  bundles.forEach(b=>sel.add(new Option(b.name+' ('+Number(b.price).toLocaleString('en-US')+' دج)',b.id)));
+  data.filter(c=>c.price>0).forEach(c=>sel.add(new Option(c.name+' ('+Number(c.price).toLocaleString('en-US')+' دج)',c.id)))}
+const waText=(code,target)=>`كود التفعيل الخاص بك في أكاديمية الإعلام الآلي (${nameOf(target)}):\n${code}\n\nادخل إلى المنصة بحسابك، اضغط «اشترك» ثم اكتب الكود واضغط «تفعيل». الكود يعمل لحساب واحد فقط.`;
+function copy(txt,okMsg){try{navigator.clipboard.writeText(txt).then(()=>setMsg($('#pMsg'),okMsg,true),()=>setMsg($('#pMsg'),txt,true))}catch(e){setMsg($('#pMsg'),txt,true)}}
+async function renderPays(){
+  fillTargets();
+  const list=await loadCodes(),free=list.filter(x=>!x.used).length;
+  $('#pays').hidden=false;$('#payCount').textContent=free+' كود غير مستعمل';
+  $('#payList').innerHTML=list.length?list.map(x=>`<div class="pay"><div><b class="ltr" style="font-family:Inter,sans-serif;letter-spacing:1px">${esc(x.code)}</b> · ${esc(nameOf(x.target))}
+      <div class="meta">${x.note?esc(x.note)+' · ':''}${new Date(x.at).toLocaleString('fr-DZ')} · ${x.used?`<b style="color:var(--ok)">استُعمل: ${esc(x.used)}</b>`:'<span class="badge">غير مستعمل</span>'}</div></div>
+      <div class="acts">${x.used?'':`<button class="btn alt" data-cp="${esc(x.code)}" data-tg="${esc(x.target)}">نسخ الرسالة</button><button class="btn danger" data-del="${esc(x.code)}">إلغاء</button>`}</div></div>`).join(''):'<p class="meta">لم تولّد أي كود بعد.</p>';
+  $('#payList').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(waText(b.dataset.cp,b.dataset.tg),'نُسخت الرسالة. الصقها في واتساب الطالب.'));
+  $('#payList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(!confirmTwice(b,'اضغط مجدداً لإلغاء الكود'))return;
+    if(live){const r=await sb.rpc('admin_delete_code',{p_code:b.dataset.del});if(r.error)return setMsg($('#pMsg'),'تعذر الإلغاء: '+r.error.message)}
+    else localStorage.setItem(LS,JSON.stringify(lsCodes().filter(x=>x.code!==b.dataset.del||x.usedBy)));
+    setMsg($('#pMsg'),'أُلغي الكود.',true);renderPays()});
+}
+$('#gGo').onclick=async()=>{
+  const target=$('#gTarget').value,note=$('#gNote').value.trim();if(!target)return;
+  $('#gGo').disabled=true;let code;
+  if(live){const r=await sb.rpc('admin_create_code',{p_target:target,p_note:note||null});$('#gGo').disabled=false;if(r.error)return setMsg($('#pMsg'),'تعذر توليد الكود: '+r.error.message);code=r.data}
+  else{code=demoCode();const all=lsCodes();all.push({code,target,note,at:new Date().toISOString()});localStorage.setItem(LS,JSON.stringify(all));$('#gGo').disabled=false}
+  $('#gNote').value='';
+  const o=$('#gOut');o.hidden=false;o.innerHTML=`<span>الكود الجديد (${esc(nameOf(target))}):</span><b>${esc(code)}</b><button class="btn" id="cpMsg">نسخ رسالة واتساب</button><button class="btn alt" id="cpCode">نسخ الكود فقط</button>`;
+  $('#cpMsg').onclick=()=>copy(waText(code,target),'نُسخت الرسالة. الصقها في واتساب الطالب.');
+  $('#cpCode').onclick=()=>copy(code,'نُسخ الكود.');
+  renderPays();
+};
+function confirmTwice(b,msg){if(b.dataset.armed){return true}b.dataset.armed='1';b.textContent=msg;setTimeout(()=>{delete b.dataset.armed},6000);return false}
+$('#payReload').onclick=renderPays;
+
+/* ---------- editor ---------- */
+function boot(){
+  $('#gate').innerHTML='';$('#editor').hidden=false;renderPays();
+  $('#exportBtn').hidden=live;
+  renderTabs();pickCourse(0);
+}
+function renderTabs(){
+  $('#tabs').innerHTML=data.map((c,i)=>`<button role="tab" aria-selected="${i===ci}" data-c="${i}">${esc(c.name)}</button>`).join('');
+  $('#tabs').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(confirmLeave())pickCourse(+b.dataset.c)});
+}
+function confirmLeave(){if(!dirty)return true;setMsg($('#fMsg'),'احفظ الدرس الحالي أولاً، أو اضغط مجدداً للتجاهل.');dirty=false;return false}
+// كل مسار له سعره منفرداً، والمسار الذي ينتمي إلى باقة يظهر معه سعر الباقة كاملة
+function pickCourse(i){ci=i;li=0;renderTabs();const c=data[ci];
+  const b=bundleOf(c.id);
+  $('#cName').value=c.name;$('#cPrice').value=c.price;
+  $('#bPriceF').hidden=!b;if(b){$('#bPrice').value=b.price;$('#bPriceL').textContent=`سعر «${b.name}» (دج)`}
+  $('#cHint').textContent=b?`يُباع هذا المسار منفرداً بسعره، أو ضمن «${b.name}» مع ${b.courses.filter(id=>id!==c.id).map(id=>(data.find(x=>x.id===id)||{}).name).join(' و')}. سعر الباقة مشترك بين مساراتها.`:'';
+  setMsg($('#cMsg'),'');renderList();fillForm();}
+function renderList(){
+  const c=data[ci];
+  $('#list').innerHTML=c.lessons.map((l,i)=>`<button class="item" data-l="${i}" ${i===li?'aria-current="true"':''}><b>${i+1}.</b><span>${esc(l.title||'درس بلا عنوان')}</span>${l.video?'<span class="v">فيديو</span>':''}</button>`).join('');
+  $('#list').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(confirmLeave()){li=+b.dataset.l;renderList();fillForm()}});
+  $('#delLast').disabled=c.lessons.length<=1;
+}
+function fillForm(){
+  const l=data[ci].lessons[li];dirty=false;
+  const g=data[ci].guest||0;$('#fTitle').textContent=`الدرس ${li+1}${li<g?' (متاح للزائر دون حساب)':''}`;
+  $('#title').value=l.title;$('#video').value=l.video||'';$('#body').value=l.body;$('#question').value=l.question;
+  drawOpts(l.options,l.answer);previewVideo();setMsg($('#fMsg'),'');
+}
+function drawOpts(opts,ans){
+  $('#opts').innerHTML=opts.map((o,i)=>`<div class="opt"><input type="radio" name="ans" value="${i}" ${i===ans?'checked':''} aria-label="الإجابة الصحيحة ${i+1}">
+    <input type="text" value="${esc(o)}" aria-label="الخيار ${i+1}">${opts.length>2?`<button type="button" class="btn alt" data-rm="${i}" aria-label="حذف الخيار">×</button>`:''}</div>`).join('');
+  $('#opts').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const {o,a}=readOpts();o.splice(+b.dataset.rm,1);drawOpts(o,Math.min(a,o.length-1));dirty=true});
+}
+function readOpts(){const o=[...$('#opts').querySelectorAll('input[type=text]')].map(x=>x.value.trim());
+  const r=$('#opts').querySelector('input[type=radio]:checked');return{o,a:r?+r.value:-1}}
+$('#addOpt').onclick=()=>{const {o,a}=readOpts();if(o.length>=5)return;o.push('');drawOpts(o,a);dirty=true};
+function previewVideo(){const id=ytId($('#video').value);
+  $('#vPrev').innerHTML=id?`<div class="video-prev"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="معاينة الفيديو" loading="lazy" allowfullscreen></iframe></div>`
+   :($('#video').value.trim()?'<small style="color:var(--bad)">الرابط ليس رابط YouTube صالحاً.</small>':'')}
+$('#video').addEventListener('change',previewVideo);
+$('#form').addEventListener('input',()=>dirty=true);
+
+$('#form').onsubmit=async e=>{e.preventDefault();
+  const {o,a}=readOpts();
+  const L={title:$('#title').value.trim(),video:$('#video').value.trim(),body:$('#body').value.trim(),question:$('#question').value.trim(),options:o,answer:a};
+  if(!L.title||!L.body||!L.question)return setMsg($('#fMsg'),'أكمل العنوان والشرح والسؤال.');
+  if(o.length<2||o.some(x=>!x))return setMsg($('#fMsg'),'اكتب خيارين على الأقل ولا تترك خياراً فارغاً.');
+  if(a<0)return setMsg($('#fMsg'),'حدد الإجابة الصحيحة.');
+  if(L.video&&!ytId(L.video))return setMsg($('#fMsg'),'رابط الفيديو ليس رابط YouTube صالحاً.');
+  if(live){
+    const r=await sb.rpc('admin_save_lesson',{p_course:data[ci].id,p_idx:li,p_title:L.title,p_body:L.body,p_question:L.question,p_options:o,p_correct:a,p_video:L.video});
+    if(r.error)return setMsg($('#fMsg'),'تعذر الحفظ: '+r.error.message);
+  }
+  data[ci].lessons[li]=L;dirty=false;renderList();
+  setMsg($('#fMsg'),live?'حُفظ الدرس، ويظهر للطلاب فوراً.':'حُفظ في هذه الصفحة. صدّر courses.json عند الانتهاء.',true);
+};
+$('#addLesson').onclick=()=>{if(!confirmLeave())return;
+  const c=data[ci];c.lessons.push({title:'درس جديد',body:'',question:'',options:['',''],answer:0,video:''});
+  li=c.lessons.length-1;renderList();fillForm();dirty=true;
+  setMsg($('#fMsg'),'اكتب محتوى الدرس ثم احفظه.',true)};
+$('#delLast').onclick=async()=>{const c=data[ci];if(c.lessons.length<=1)return;
+  const btn=$('#delLast');
+  if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='تأكيد حذف الدرس '+c.lessons.length;setTimeout(()=>{btn.dataset.sure='';btn.textContent='حذف آخر درس'},4000);return}
+  btn.dataset.sure='';btn.textContent='حذف آخر درس';
+  if(live){const r=await sb.rpc('admin_delete_last_lesson',{p_course:c.id});if(r.error)return setMsg($('#fMsg'),'تعذر الحذف: '+r.error.message)}
+  c.lessons.pop();li=Math.min(li,c.lessons.length-1);renderList();fillForm()};
+$('#saveCourse').onclick=async()=>{const c=data[ci];
+  const name=$('#cName').value.trim(),price=Math.max(0,Math.round(+$('#cPrice').value||0));
+  if(name.length<2)return setMsg($('#cMsg'),'اكتب اسم المسار.');
+  const b=bundleOf(c.id),bp=b?Math.max(0,Math.round(+$('#bPrice').value||0)):0;
+  if(b&&price<=0)return setMsg($('#cMsg'),'المسار داخل باقة مدفوعة: سعره المنفرد يجب أن يكون أكبر من صفر.');
+  if(b&&bp<=0)return setMsg($('#cMsg'),'سعر الباقة يجب أن يكون أكبر من صفر.');
+  if(live){
+    const r=await sb.from('courses').update({name,price_dzd:price}).eq('id',c.id);
+    if(r.error)return setMsg($('#cMsg'),'تعذر الحفظ: '+r.error.message);
+    if(b){const r2=await sb.from('bundles').update({price_dzd:bp}).eq('id',b.id);if(r2.error)return setMsg($('#cMsg'),'تعذر حفظ سعر الباقة: '+r2.error.message)}
+  }
+  c.name=name;c.price=price;if(b)b.price=bp;renderTabs();
+  setMsg($('#cMsg'),b&&!live?`حُفظ. ضع سعر الباقة ${bp} في content/bundles.json عند التصدير.`:'حُفظ.',true)};
+
+/* ---------- export (local mode) ---------- */
+$('#exportBtn').onclick=()=>{
+  const txt=JSON.stringify(data,null,1);$('#exText').value=txt;setMsg($('#exMsg'),'');
+  try{$('#dlEx').href=URL.createObjectURL(new Blob([txt],{type:'application/json'}))}catch(e){}
+  $('#exportOv').classList.add('open')};
+$('#closeEx').onclick=()=>$('#exportOv').classList.remove('open');
+$('#copyEx').onclick=()=>{try{navigator.clipboard.writeText($('#exText').value).then(()=>setMsg($('#exMsg'),'تم النسخ.',true),()=>{$('#exText').select();setMsg($('#exMsg'),'حدد النص وانسخه يدوياً.')})}catch(e){$('#exText').select()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#exportOv').classList.remove('open')});
+
+start();
+})();
+</script>
+</body>
+</html>
